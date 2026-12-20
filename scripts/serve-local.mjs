@@ -29,7 +29,7 @@ createServer(async (request, response) => {
       return;
     }
 
-    const file = await readFile(new URL(`.${path}`, import.meta.url));
+    const file = await readFile(new URL(`..${path}`, import.meta.url));
     response.writeHead(200, { 'Content-Type': contentType, 'X-Content-Type-Options': 'nosniff' });
     response.end(request.method === 'HEAD' ? undefined : file);
   } catch (error) {

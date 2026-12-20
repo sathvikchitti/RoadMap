@@ -61,7 +61,7 @@ RoadMap uses MapLibre GL JS and the [OpenFreeMap Liberty vector basemap](https:/
 ## Deploy on Vercel
 
 1. In Vercel, choose **Add New → Project**, connect GitHub, and import the `roadmap` repository. [Vercel Git deployments](https://vercel.com/docs/git)
-2. Set the framework preset to **Other** and use the repository root. Keep the build settings in `vercel.json`, which runs `npm run build` and serves `dist`. Leave environment variables blank. [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
+2. Keep the repository root. The included `vercel.json` selects the **Other** framework preset, runs `npm run build`, and serves the static files in `dist`. Leave environment variables blank. [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
 3. Choose **Deploy**. Open the production URL, draw a route, and test a **Share route** link from that address on your phone.
 
 Use `npm run build` to generate the same static files locally. The build copies the page, browser code, and assets into `dist`.
