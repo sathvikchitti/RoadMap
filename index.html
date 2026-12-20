@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#fbfcfe">
+  <meta name="description" content="Draw, edit, and share your own driving route with RoadMap.">
+  <title>RoadMap</title>
+  <script src="src/theme.js"></script>
+  <link rel="stylesheet" href="assets/vendor/leaflet.css">
+  <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="src/styles.css">
+  <script src="assets/vendor/leaflet.js" defer></script>
+  <script src="assets/vendor/maplibre-gl.js" defer></script>
+  <script src="assets/vendor/pmtiles.js" defer></script>
+  <script src="src/app.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" data-icon="roadmap"></span>
+      <span class="brand-name">RoadMap</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="button button-secondary" id="new-route" aria-label="New route"><span data-icon="plus"></span><span class="new-route-label">New route</span><span class="new-route-short" aria-hidden="true">New</span></button>
+      <button type="button" class="button button-primary" id="share-route" aria-label="Share route" disabled><span data-icon="share"></span><span>Share route</span></button>
+      <button type="button" class="icon-button theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-moon" data-icon="moon"></span><span class="theme-sun" data-icon="sun"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace" data-sheet="peek">
+    <section class="editor" id="route-sheet" aria-label="Route editor">
+      <div class="sheet-bar" id="sheet-bar">
+        <button type="button" class="sheet-handle" id="sheet-handle" aria-label="Expand route details" aria-controls="editor-content" aria-expanded="false" title="Drag to resize the route sheet"><span></span></button>
+        <div class="sheet-overview">
+          <button type="button" class="sheet-overview-text" id="sheet-overview" aria-controls="editor-content" aria-expanded="false">
+            <strong id="sheet-title">Plan a route</strong>
+            <span id="sheet-description">Draw or choose your stops</span>
+          </button>
+          <button type="button" class="button sheet-action" id="sheet-action"><span data-icon="pen"></span><span id="sheet-action-text">Draw</span></button>
+        </div>
+      </div>
+      <div id="editor-content" class="editor-content">
+        <div class="editor-heading">
+          <h1 id="editor-title">Your route</h1>
+          <button type="button" class="button button-secondary" id="draw-route" aria-pressed="false"><span data-icon="pen"></span>Draw</button>
+        </div>
+        <p id="provider-notice" class="provider-notice" hidden>The vector basemap couldn’t load. You can keep editing on OpenStreetMap.</p>
+        <section class="itinerary" aria-labelledby="stops-title">
+          <div class="section-heading">
+            <h2 id="stops-title">Stops</h2>
+            <span class="stop-count" id="stop-count"></span>
+          </div>
+          <ol class="stops" id="stops"></ol>
+          <button type="button" class="add-button" id="add-stop"><span data-icon="plus"></span>Add waypoint</button>
+          <div class="route-feedback" id="route-feedback" hidden>
+            <span id="route-status" role="status"></span>
+            <button type="button" class="text-button" id="retry-route" hidden>Retry</button>
+          </div>
+          <div id="sketch-actions" class="sketch-actions" hidden>
+            <button type="button" class="text-button" id="keep-sketch">Keep drawn line</button>
+            <button type="button" class="text-button" id="retry-sketch" hidden>Retry road matching</button>
+          </div>
+        </section>
+        <div class="editor-bottom">
+          <section class="summary" id="summary" aria-labelledby="summary-title">
+            <h2 class="sr-only" id="summary-title">Route summary</h2>
+            <div class="summary-metrics">
+              <div class="metric"><span class="metric-label"><span data-icon="distance"></span>Distance</span><strong id="distance">—</strong></div>
+              <div class="metric"><span class="metric-label"><span data-icon="clock"></span>Est. drive time</span><strong id="duration">—</strong></div>
+            </div>
+          </section>
+          <div class="export-actions">
+            <button type="button" class="button button-secondary" id="open-directions" disabled><span data-icon="arrow-up-right"></span>Open in Google Maps</button>
+            <button type="button" class="button button-secondary" id="export-kml" disabled><span data-icon="download"></span>Export KML</button>
+          </div>
+          <button type="button" class="text-button sample-button" id="sample-route" hidden><span data-icon="route"></span>Load example route</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-panel" aria-label="Route map">
+      <div id="map" aria-label="Interactive map"></div>
+      <details class="map-mode" id="map-views">
+        <summary><span data-icon="layers"></span><span id="map-view-label">Streets</span><span class="sr-only"> map view</span></summary>
+        <div class="view-panel">
+          <fieldset id="basemap-options">
+            <legend>Map type</legend>
+            <label><input type="radio" name="basemap" value="streets" checked><span>Streets</span></label>
+            <label><input type="radio" name="basemap" value="terrain" data-vector-view><span>Terrain</span></label>
+          </fieldset>
+          <fieldset id="perspective-options" data-vector-view>
+            <legend>Perspective</legend>
+            <label><input type="radio" name="perspective" value="flat" checked><span>2D</span></label>
+            <label><input type="radio" name="perspective" value="raised"><span>3D</span></label>
+            <label><input type="radio" name="perspective" value="globe"><span>Globe</span></label>
+          </fieldset>
+          <fieldset id="detail-options" data-vector-view>
+            <legend>Map details</legend>
+            <label><input id="view-transit" type="checkbox"><span>Transit</span></label>
+            <label><input id="view-cycling" type="checkbox"><span>Biking</span></label>
+            <label><input id="view-places" type="checkbox" checked><span>Places</span></label>
+          </fieldset>
+          <nav class="google-view-links" aria-label="Google Maps views">
+            <span>Open in Google Maps</span>
+            <a data-google-view="traffic" target="_blank" rel="noopener noreferrer">Live traffic <span data-icon="arrow-up-right"></span></a>
+            <a data-google-view="street" target="_blank" rel="noopener noreferrer">Street View <span data-icon="arrow-up-right"></span></a>
+            <a data-google-view="other" target="_blank" rel="noopener noreferrer">Air quality and wildfires <span data-icon="arrow-up-right"></span></a>
+          </nav>
+        </div>
+      </details>
+      <span id="map-provider" class="sr-only"></span>
+      <div class="map-tools" aria-label="Map controls">
+        <div class="zoom-tools">
+          <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in"><span data-icon="plus"></span></button>
+          <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out"><span data-icon="minus"></span></button>
+        </div>
+        <button id="fit-route" class="fit-button" type="button" aria-label="Fit route to map" title="Fit route to map" disabled><span data-icon="fit"></span></button>
+        <button id="locate-user" class="fit-button" type="button" aria-label="Show current location" title="Show current location"><span data-icon="locate"></span></button>
+      </div>
+      <p id="location-status" class="location-status" role="status" hidden></p>
+      <div id="draw-surface" class="draw-surface" hidden>
+        <svg aria-hidden="true"><polyline id="draw-line"></polyline></svg>
+      </div>
+      <div class="drawing-tools" id="drawing-tools" hidden>
+        <div class="drawing-tools-heading"><p id="drawing-guide" role="status">Trace the road to start.</p><button type="button" class="icon-button" id="discard-drawing" aria-label="Discard drawing" title="Discard drawing"><span data-icon="close"></span></button></div>
+        <div class="drawing-tools-actions">
+          <button type="button" class="button button-secondary" id="draw-mode"><span data-icon="move"></span><span>Pan &amp; zoom</span></button>
+          <button type="button" class="button button-primary" id="finish-drawing" disabled>Finish</button>
+          <button type="button" class="icon-button" id="back-to-drawing" aria-label="Go to the end of the drawing" title="Go to the end of the drawing" disabled><span data-icon="fit"></span></button>
+          <button type="button" class="icon-button" id="undo-stroke" aria-label="Undo last stroke" title="Undo last stroke" disabled><span data-icon="undo"></span></button>
+        </div>
+      </div>
+      <div class="map-hint" id="map-hint"><span id="map-instruction" role="status">Drag any pin to reshape your route</span><button id="keep-map-sketch" type="button" hidden>Keep line</button><button id="cancel-pick" type="button" aria-label="Cancel pin placement" hidden><span data-icon="close"></span></button></div>
+    </section>
+  </main>
+
+  <dialog id="place-dialog" aria-labelledby="place-title">
+    <div class="dialog-heading">
+      <h2 id="place-title"></h2>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="Close"><span data-icon="close"></span></button></form>
+    </div>
+    <form id="search-form" class="search-form">
+      <label class="sr-only" for="place-query">Place, address, coordinates, or Google Maps link</label>
+      <input id="place-query" type="search" placeholder="Place, coordinates, or Maps link" autocomplete="off" maxlength="2048" required>
+      <button class="button button-primary" type="submit">Search</button>
+    </form>
+    <p class="dialog-status" id="search-status" role="status" hidden></p>
+    <ul id="search-results" class="search-results" hidden></ul>
+    <button type="button" class="button button-secondary dialog-map-button" id="pick-on-map"><span data-icon="pin"></span>Pick on map</button>
+    <button type="button" class="button button-secondary dialog-map-button" id="use-location-start" hidden><span data-icon="locate"></span>Use current location</button>
+  </dialog>
+
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div class="dialog-heading">
+      <h2 id="share-title">Share route</h2>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="Close"><span data-icon="close"></span></button></form>
+    </div>
+    <p class="dialog-copy">This link opens the exact route shown on the map.</p>
+    <label for="share-link" class="sr-only">Saved route link</label>
+    <input id="share-link" type="text" readonly>
+    <div class="share-actions">
+      <span id="copy-status" role="status"></span>
+      <button id="copy-link" type="button" class="button button-primary"><span data-icon="copy"></span>Copy link</button>
+    </div>
+  </dialog>
+
+  <dialog id="directions-dialog" aria-labelledby="directions-title">
+    <div class="dialog-heading">
+      <h2 id="directions-title">Open in Google Maps</h2>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="Close"><span data-icon="close"></span></button></form>
+    </div>
+    <p class="dialog-copy">Google Maps may choose different roads between your stops.</p>
+    <p class="dialog-copy" id="directions-split" hidden>Open each section in order. The end of one section is the start of the next.</p>
+    <ol class="directions-list" id="directions-list"></ol>
+  </dialog>
+</body>
+</html>
