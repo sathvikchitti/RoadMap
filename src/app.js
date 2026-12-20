@@ -657,7 +657,7 @@ $('search-form').addEventListener('submit', async event => {
   }
 });
 
-async function loadRoute(link = location.hash) {
+async function loadRoute({ link = location.hash, showExample = false } = {}) {
   const version = ++navigationVersion;
   stopDrawing();
   for (const dialog of [$('place-dialog'), $('share-dialog'), $('directions-dialog')]) {
@@ -668,29 +668,28 @@ async function loadRoute(link = location.hash) {
   $('new-route').disabled = true;
   $('sample-route').disabled = true;
   for (const id of ['share-route', 'open-directions', 'export-kml']) $(id).disabled = true;
-  setFeedback('Loading route…');
+  if (link || showExample) setFeedback('Loading route…');
   try {
-    const isExample = !link;
-    let saved;
-    if (isExample) {
+    let saved = { stops: [emptyStop(), emptyStop()], route: null };
+    if (showExample) {
       const response = await fetch(exampleUrl);
       if (!response.ok) throw new Error('Example unavailable');
       saved = await response.json();
-    } else {
+    } else if (link) {
       if (!link.startsWith('#route=')) throw new Error('Invalid route link');
       saved = await decodeSnapshot(link.slice(7));
     }
     if (version !== navigationVersion) return;
     ({ stops, route } = saved);
-    sample = isExample;
+    sample = showExample;
     mobileSheet.set('peek');
     setFeedback();
     render();
-    fitRoute();
+    if (route) fitRoute();
   } catch {
     if (version !== navigationVersion) return;
     render();
-    setFeedback(link ? 'This saved route link is incomplete or invalid. Start a new route or load the example.' : 'The example could not load. You can still start a new route.', { error: true });
+    setFeedback(showExample ? 'The example could not load. You can still start a new route.' : 'This saved route link is incomplete or invalid. Start a new route or load the example.', { error: true });
   } finally {
     if (version === navigationVersion) {
       $('new-route').disabled = false;
@@ -708,7 +707,7 @@ $('new-route').addEventListener('click', () => {
 });
 $('sample-route').addEventListener('click', () => {
   history.replaceState(null, '', location.pathname + location.search);
-  loadRoute('');
+  loadRoute({ showExample: true });
 });
 $('add-stop').addEventListener('click', () => openPlace({ add: true }));
 $('retry-route').addEventListener('click', () => updateRoute({ fit: true }));

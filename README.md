@@ -18,6 +18,8 @@ Use the theme button in the header to switch between light and dark. RoadMap fol
 
 ## Edit and share a route
 
+RoadMap opens with empty start and destination fields. Select **Load example route** to try the editor with a sample drive.
+
 On a phone, tap the route bar to see the stops. Drag the handle up for the full list or down to return to the map. Use **Draw** from the route bar and **Open in Google Maps** in the expanded panel.
 
 1. Choose **New route**, then set your start and destination by searching for a place, entering `latitude, longitude`, or picking on the map.
