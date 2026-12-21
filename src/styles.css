@@ -255,6 +255,10 @@ dialog input { min-width: 0; width: 100%; padding: 8px 10px; border: 1px solid v
   .top-actions #share-route { min-width: 44px; }
 }
 #directions-link { text-decoration: none; }
+#directions-dialog > .button { width: 100%; }
+#preview-route { margin-bottom: 16px; }
+#directions-link, #directions-url { margin-top: 8px; }
+#directions-status:not(:empty) { display: block; margin-top: 8px; font-size: 13px; }
 
 @media (min-width: 1500px) {
   .workspace { grid-template-columns: 352px minmax(0, 1fr); }

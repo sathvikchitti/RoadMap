@@ -73,7 +73,7 @@
             </div>
           </section>
           <div class="export-actions">
-            <button type="button" class="button button-secondary" id="open-directions" disabled><span data-icon="arrow-up-right"></span>Open in Google Maps</button>
+            <button type="button" class="button button-secondary" id="open-directions" disabled><span data-icon="route"></span>Route preview &amp; Maps</button>
             <button type="button" class="button button-secondary" id="export-kml" disabled><span data-icon="download"></span>Export KML</button>
           </div>
           <button type="button" class="text-button sample-button" id="sample-route" hidden><span data-icon="route"></span>Load example route</button>
@@ -170,11 +170,15 @@
 
   <dialog id="directions-dialog" aria-labelledby="directions-title">
     <div class="dialog-heading">
-      <h2 id="directions-title">Open in Google Maps</h2>
+      <h2 id="directions-title">Route preview</h2>
       <form method="dialog"><button type="submit" class="icon-button" aria-label="Close"><span data-icon="close"></span></button></form>
     </div>
-    <p class="dialog-copy">Google Maps calculates directions through the start, destination, and up to three waypoints. Use Share route or Export KML to show the exact saved line.</p>
-    <a class="button button-secondary" id="directions-link" target="_blank" rel="noopener noreferrer">Preview directions <span data-icon="arrow-up-right"></span></a>
+    <button type="button" class="button button-primary" id="preview-route" autofocus>View full route in RoadMap</button>
+    <p class="dialog-copy">Google Maps may start navigation on your phone and choose different roads between stops. To try the web version, copy the link and paste it into your browser’s address bar.</p>
+    <button type="button" class="button button-secondary" id="copy-directions">Copy Google Maps link</button>
+    <input id="directions-url" aria-label="Google Maps link" readonly hidden>
+    <span id="directions-status" role="status"></span>
+    <a class="button button-secondary" id="directions-link" target="_blank" rel="noopener noreferrer">Open in Google Maps <span data-icon="arrow-up-right"></span></a>
   </dialog>
 </body>
 </html>

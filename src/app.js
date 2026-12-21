@@ -836,10 +836,32 @@ $('share-route').addEventListener('click', async () => {
 $('open-directions').addEventListener('click', () => {
   const saved = availableRoute();
   if (!saved) return;
-  const link = $('directions-link');
-  link.href = directionsUrl(saved.snapped);
+  const url = directionsUrl(saved.snapped);
+  $('directions-link').href = url;
+  $('directions-url').value = url;
+  $('directions-url').hidden = true;
+  $('directions-status').textContent = '';
   $('directions-dialog').showModal();
-  link.focus();
+});
+
+$('preview-route').addEventListener('click', () => {
+  $('directions-dialog').close();
+  mobileSheet.set('peek');
+  const saved = availableRoute();
+  if (saved) map.fit(saved.legs.flat(), !reducedMotion.matches, mobileSheet.padding());
+});
+
+$('copy-directions').addEventListener('click', async () => {
+  const field = $('directions-url');
+  try {
+    await navigator.clipboard.writeText(field.value);
+    $('directions-status').textContent = 'Link copied';
+  } catch {
+    field.hidden = false;
+    field.focus();
+    field.select();
+    $('directions-status').textContent = 'Copy the selected link';
+  }
 });
 
 $('export-kml').addEventListener('click', () => {

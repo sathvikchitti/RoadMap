@@ -20,7 +20,7 @@ Use the theme button in the header to switch between light and dark. RoadMap fol
 
 RoadMap opens with empty start and destination fields. Select **Load example route** to try the editor with a sample drive.
 
-On a phone, tap the route bar to see the stops. Drag the handle up for the full list or down to return to the map. Use **Draw** from the route bar and **Open in Google Maps** in the expanded panel.
+On a phone, tap the route bar to see the stops. Drag the handle up for the full list or down to return to the map. Use **Draw** from the route bar and **Route preview & Maps** in the expanded panel.
 
 1. Choose **New route**, then set your start and destination by searching for a place, entering `latitude, longitude`, or picking on the map.
 2. Use **Add waypoint** to route through an additional road. A waypoint picked on the map is inserted along the nearest current leg. A waypoint chosen by search is inserted before the destination. Drag an existing pin to move it, or use its remove button to take it out of the route.
@@ -36,7 +36,7 @@ Shared links use the address where you created them. Use the production URL to c
 
 ## Export to Google Maps
 
-- **Open in Google Maps** requests a directions preview without starting navigation. RoadMap keeps up to three intermediate stops in route order for mobile browsers, prioritizing detours. Google calculates the roads between them. For the exact saved line, share the RoadMap link or export KML.
+- **View full route in RoadMap** fits the saved line without leaving the editor. **Copy Google Maps link** lets you paste directions into a browser. **Open in Google Maps** hands off to Google, which may start navigation on mobile. RoadMap keeps up to three intermediate stops in route order for mobile browsers, prioritizing detours. Google calculates the roads between them. For the exact saved line, share the RoadMap link or export KML.
 - **Export KML** downloads the complete saved line and all its pins. To display it on a Google basemap, import the file into a layer in [Google My Maps](https://support.google.com/mymaps/answer/3024836). The file displays a map overlay.
 
 ## Map and routing
