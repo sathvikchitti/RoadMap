@@ -11,10 +11,18 @@ test('one Google Maps link preserves endpoints and stays within the mobile waypo
   assert.equal(url.hostname, 'www.google.com');
   assert.equal(url.pathname, '/maps/dir/');
   assert.equal(url.searchParams.get('api'), '1');
-  assert.equal(url.searchParams.get('dir_action'), 'navigate');
+  assert.equal(url.searchParams.has('dir_action'), false);
   assert.equal(url.searchParams.get('origin'), points[0].join(','));
   assert.equal(url.searchParams.get('destination'), points.at(-1).join(','));
   assert.deepEqual(url.searchParams.get('waypoints').split('|'), [6, 12, 18].map(index => points[index].join(',')));
+});
+
+test('directions retain a detour that evenly spaced stops would skip', () => {
+  const points = Array.from({ length: 9 }, (_, i) => [17, 78 + i / 100]);
+  points[1] = [17.03, 78.01];
+  const stops = new URL(directionsUrl(points)).searchParams.get('waypoints').split('|');
+  assert.equal(stops[0], '17.03,78.01');
+  assert.equal(stops.length, 3);
 });
 
 test('a short Google Maps route includes every intermediate stop', () => {

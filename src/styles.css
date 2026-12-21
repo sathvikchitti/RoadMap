@@ -194,7 +194,8 @@ h1, h2, p { margin: 0; }
 .map-tools { justify-items: end; }
 .draw-surface { position: absolute; inset: 0; z-index: 625; touch-action: none; cursor: crosshair; }
 .draw-surface svg { width: 100%; height: 100%; display: block; pointer-events: none; }
-.draw-surface polyline { fill: none; stroke: var(--forest); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 8 6; }
+.draw-surface use { fill: none; stroke: var(--forest); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.draw-surface use:first-of-type { stroke: var(--paper); stroke-width: 9; }
 .trace-end-marker { width: 16px; height: 16px; border: 2px solid var(--paper); border-radius: 50%; background: var(--forest); box-shadow: 0 0 0 3px #28584b45; pointer-events: none; }
 .drawing-tools { position: absolute; z-index: 650; bottom: 28px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); padding: 6px 8px 8px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); box-shadow: var(--shadow); }
 .drawing-tools-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }

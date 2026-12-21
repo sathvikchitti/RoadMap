@@ -36,7 +36,7 @@ Shared links use the address where you created them. Use the production URL to c
 
 ## Export to Google Maps
 
-- **Open in Google Maps** opens one trip from start to destination. To fit mobile browsers, RoadMap picks up to three intermediate stops in route order. Google calculates the roads between them. For the exact saved line, share the RoadMap link or export KML.
+- **Open in Google Maps** requests a directions preview without starting navigation. RoadMap keeps up to three intermediate stops in route order for mobile browsers, prioritizing detours. Google calculates the roads between them. For the exact saved line, share the RoadMap link or export KML.
 - **Export KML** downloads the complete saved line and all its pins. To display it on a Google basemap, import the file into a layer in [Google My Maps](https://support.google.com/mymaps/answer/3024836). The file displays a map overlay.
 
 ## Map and routing

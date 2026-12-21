@@ -184,10 +184,12 @@ function render() {
   syncHint();
 }
 
-function fitRoute() {
+function fitRoute(snapshot = { stops, route }) {
   if (stroke || matching) return;
-  const points = stops.flatMap(stop => stop.point ? [stop.point] : []);
-  if (route) for (const leg of route.legs) points.push(...leg);
+  const points = snapshot.stops.flatMap(stop => stop.point ? [stop.point] : []);
+  if (snapshot.route) for (const leg of snapshot.route.legs) {
+    for (const point of leg) points.push(point);
+  }
   if (!points.length) return;
   map.fit(points, !reducedMotion.matches, mobileSheet.padding());
 }
@@ -441,6 +443,7 @@ function finishDrawing() {
     renderEditor();
   }
   renderMap();
+  if (mobileSheet.padding()) fitRoute(draft.sketch);
   matchDraft();
 }
 
@@ -484,6 +487,7 @@ async function matchDraft() {
     sample = false;
     stopDrawing({ retainDraft: true });
     render();
+    if (mobileSheet.padding()) fitRoute();
     const count = stops.length - 2;
     setFeedback(`Created ${count} ${count === 1 ? 'waypoint' : 'waypoints'} from your drawing.`);
   } catch (error) {
@@ -508,6 +512,10 @@ function keepSketch() {
   ({ stops, route } = sketch);
   sample = false;
   render();
+  if (mobileSheet.padding()) {
+    mobileSheet.set('peek');
+    fitRoute();
+  }
   setFeedback('Saved your line as drawn. You can share it now.');
 }
 

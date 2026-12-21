@@ -9,17 +9,45 @@ function xmlText(value) {
     .replace(/[&<>"']/g, char => xmlEntities[char]);
 }
 
+function distance([lat, lng], [otherLat, otherLng]) {
+  const delta = ((otherLng - lng + 540) % 360) - 180;
+  return Math.hypot(otherLat - lat, delta * Math.cos((lat + otherLat) * Math.PI / 360));
+}
+
+// Keep the stop whose omission would cut the largest detour. On straight
+// stretches, fill the biggest remaining gap first.
+function directionsStops(points) {
+  const selected = [0, points.length - 1];
+  while (selected.length < Math.min(points.length, MOBILE_WAYPOINT_LIMIT + 2)) {
+    let best;
+    for (let slot = 1; slot < selected.length; slot++) {
+      const start = points[selected[slot - 1]];
+      const end = points[selected[slot]];
+      const direct = distance(start, end);
+      for (let i = selected[slot - 1] + 1; i < selected[slot]; i++) {
+        const before = distance(start, points[i]);
+        const after = distance(points[i], end);
+        const detour = Math.round((before + after - direct) * 1e6);
+        const gap = Math.min(before, after);
+        if (!best || detour > best.detour || (detour === best.detour && gap > best.gap)) {
+          best = { i, slot, detour, gap };
+        }
+      }
+    }
+    selected.splice(best.slot, 0, best.i);
+  }
+  return selected.slice(1, -1).map(index => points[index]);
+}
+
 export function directionsUrl(points) {
   const end = points.length - 1;
-  const count = Math.min(end - 1, MOBILE_WAYPOINT_LIMIT);
-  const waypoints = Array.from({ length: count }, (_, index) => points[Math.round((index + 1) * end / (count + 1))]);
+  const waypoints = directionsStops(points);
   const url = new URL(GOOGLE_DIRECTIONS_URL);
   url.search = new URLSearchParams({
     api: '1',
     origin: directionsPoint(points[0]),
     destination: directionsPoint(points[end]),
     travelmode: 'driving',
-    dir_action: 'navigate',
   });
   if (waypoints.length) url.searchParams.set('waypoints', waypoints.map(directionsPoint).join('|'));
   return url.href;

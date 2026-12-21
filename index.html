@@ -122,7 +122,7 @@
       </div>
       <p id="location-status" class="location-status" role="status" hidden></p>
       <div id="draw-surface" class="draw-surface" hidden>
-        <svg aria-hidden="true"><polyline id="draw-line"></polyline></svg>
+        <svg aria-hidden="true"><defs><polyline id="draw-line"></polyline></defs><use href="#draw-line"></use><use href="#draw-line"></use></svg>
       </div>
       <div class="drawing-tools" id="drawing-tools" hidden>
         <div class="drawing-tools-heading"><p id="drawing-guide" role="status">Trace the road to start.</p><button type="button" class="icon-button" id="discard-drawing" aria-label="Discard drawing" title="Discard drawing"><span data-icon="close"></span></button></div>
@@ -174,7 +174,7 @@
       <form method="dialog"><button type="submit" class="icon-button" aria-label="Close"><span data-icon="close"></span></button></form>
     </div>
     <p class="dialog-copy">Google Maps calculates directions through the start, destination, and up to three waypoints. Use Share route or Export KML to show the exact saved line.</p>
-    <a class="button button-secondary" id="directions-link" target="_blank" rel="noopener noreferrer">Open directions <span data-icon="arrow-up-right"></span></a>
+    <a class="button button-secondary" id="directions-link" target="_blank" rel="noopener noreferrer">Preview directions <span data-icon="arrow-up-right"></span></a>
   </dialog>
 </body>
 </html>
