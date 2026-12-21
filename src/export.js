@@ -9,24 +9,20 @@ function xmlText(value) {
     .replace(/[&<>"']/g, char => xmlEntities[char]);
 }
 
-export function directionsSections(points) {
-  const links = [];
-  const stride = MOBILE_WAYPOINT_LIMIT + 1;
-  for (let start = 0; start < points.length - 1; start += stride) {
-    const end = Math.min(start + stride, points.length - 1);
-    const url = new URL(GOOGLE_DIRECTIONS_URL);
-    url.search = new URLSearchParams({
-      api: '1',
-      origin: directionsPoint(points[start]),
-      destination: directionsPoint(points[end]),
-      travelmode: 'driving',
-      dir_action: 'navigate',
-    });
-    const waypoints = points.slice(start + 1, end);
-    if (waypoints.length) url.searchParams.set('waypoints', waypoints.map(directionsPoint).join('|'));
-    links.push({ start, end, url: url.href });
-  }
-  return links;
+export function directionsUrl(points) {
+  const end = points.length - 1;
+  const count = Math.min(end - 1, MOBILE_WAYPOINT_LIMIT);
+  const waypoints = Array.from({ length: count }, (_, index) => points[Math.round((index + 1) * end / (count + 1))]);
+  const url = new URL(GOOGLE_DIRECTIONS_URL);
+  url.search = new URLSearchParams({
+    api: '1',
+    origin: directionsPoint(points[0]),
+    destination: directionsPoint(points[end]),
+    travelmode: 'driving',
+    dir_action: 'navigate',
+  });
+  if (waypoints.length) url.searchParams.set('waypoints', waypoints.map(directionsPoint).join('|'));
+  return url.href;
 }
 
 export function routeKml(stops, route) {
@@ -42,12 +38,11 @@ export function routeKml(stops, route) {
       lines.push([...leg]);
     }
   }
-  const geometry = lines.map((line, index) => {
+  const geometry = lines.map(line => {
     const points = line.length === 1 ? [line[0], line[0]] : line;
-    const name = lines.length === 1 ? label : `${label} · Section ${index + 1}`;
-    return `<Placemark><name>${name}</name><styleUrl>#route</styleUrl>
-<LineString><tessellate>1</tessellate><coordinates>${points.map(kmlPoint).join(' ')}</coordinates></LineString></Placemark>`;
+    return `<LineString><tessellate>1</tessellate><coordinates>${points.map(kmlPoint).join(' ')}</coordinates></LineString>`;
   }).join('\n');
+  const routeGeometry = lines.length > 1 ? `<MultiGeometry>\n${geometry}\n</MultiGeometry>` : geometry;
   const pins = stops.map((stop, index) => {
     const role = index === 0 ? 'Start' : index === stops.length - 1 ? 'Destination' : `Waypoint ${index}`;
     const description = stop.detail ? `\n<description>${xmlText(stop.detail)}</description>` : '';
@@ -60,7 +55,8 @@ export function routeKml(stops, route) {
 <Document>
 <name>RoadMap ${label}</name>
 <Style id="route"><LineStyle><color>${color}</color><width>5</width></LineStyle></Style>
-${geometry}
+<Placemark><name>${label}</name><styleUrl>#route</styleUrl>
+${routeGeometry}</Placemark>
 ${pins}
 </Document>
 </kml>

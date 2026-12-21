@@ -1,32 +1,27 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { directionsSections, routeKml } from '../src/export.js';
+import { directionsUrl, routeKml } from '../src/export.js';
 
 const example = JSON.parse(await readFile(new URL('../assets/data/example.json', import.meta.url), 'utf8'));
 
-test('directions links preserve all stops in order and fit the mobile waypoint limit', () => {
+test('one Google Maps link preserves endpoints and stays within the mobile waypoint limit', () => {
   const points = Array.from({ length: 25 }, (_, index) => [37.8 + index / 1000, -122.4]);
-  const links = directionsSections(points);
-  const total = [];
-  for (const [index, { start, end, url }] of links.entries()) {
-    const { hostname, pathname, searchParams } = new URL(url);
-    const via = searchParams.get('waypoints')?.split('|') ?? [];
-    const origin = searchParams.get('origin');
-    const destination = searchParams.get('destination');
-    assert.equal(hostname, 'www.google.com');
-    assert.equal(pathname, '/maps/dir/');
-    assert.equal(searchParams.get('api'), '1');
-    assert.equal(searchParams.get('dir_action'), 'navigate');
-    assert.equal(origin, points[start].join(','));
-    assert.equal(destination, points[end].join(','));
-    assert.ok(via.length <= 3);
-    assert.ok(url.length < 2048);
-    if (index === 0) total.push(origin);
-    else assert.equal(total.at(-1), origin);
-    total.push(...via, destination);
-  }
-  assert.deepEqual(total, points.map(point => point.join(',')));
+  const url = new URL(directionsUrl(points));
+  assert.equal(url.hostname, 'www.google.com');
+  assert.equal(url.pathname, '/maps/dir/');
+  assert.equal(url.searchParams.get('api'), '1');
+  assert.equal(url.searchParams.get('dir_action'), 'navigate');
+  assert.equal(url.searchParams.get('origin'), points[0].join(','));
+  assert.equal(url.searchParams.get('destination'), points.at(-1).join(','));
+  assert.deepEqual(url.searchParams.get('waypoints').split('|'), [6, 12, 18].map(index => points[index].join(',')));
+});
+
+test('a short Google Maps route includes every intermediate stop', () => {
+  const points = [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]];
+  const waypointParam = route => new URL(directionsUrl(route)).searchParams.get('waypoints');
+  assert.equal(waypointParam(points), '2,2|3,3|4,4');
+  assert.equal(waypointParam([points[0], points.at(-1)]), null);
 });
 
 test('KML records every coordinate and pin from a saved route', () => {
@@ -42,4 +37,12 @@ test('KML records every coordinate and pin from a saved route', () => {
   assert.ok(kml.includes('Café &amp; &lt;view&gt; &quot;A&quot;'));
   assert.ok(!kml.includes('\u0000'));
   assert.ok(!kml.includes('<MultiGeometry>'));
+});
+
+test('KML uses one route feature for disconnected legs without adding connecting roads', () => {
+  const route = { kind: 'sketch', legs: [[[1, 2], [3, 4]], [[5, 6], [7, 8]]] };
+  const kml = routeKml([], route);
+  assert.equal(kml.match(/<Placemark>/g).length, 1);
+  assert.match(kml, /<MultiGeometry>/);
+  assert.deepEqual([...kml.matchAll(/<coordinates>([^<]+)<\/coordinates>/g)].map(match => match[1]), ['2,1 4,3', '6,5 8,7']);
 });

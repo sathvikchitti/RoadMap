@@ -149,6 +149,7 @@
     </form>
     <p class="dialog-status" id="search-status" role="status" hidden></p>
     <ul id="search-results" class="search-results" hidden></ul>
+    <p class="dialog-status" id="search-credit" hidden>City data from <a href="https://www.geonames.org/">GeoNames</a> via <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a>.</p>
     <button type="button" class="button button-secondary dialog-map-button" id="pick-on-map"><span data-icon="pin"></span>Pick on map</button>
     <button type="button" class="button button-secondary dialog-map-button" id="use-location-start" hidden><span data-icon="locate"></span>Use current location</button>
   </dialog>
@@ -172,9 +173,8 @@
       <h2 id="directions-title">Open in Google Maps</h2>
       <form method="dialog"><button type="submit" class="icon-button" aria-label="Close"><span data-icon="close"></span></button></form>
     </div>
-    <p class="dialog-copy">Google Maps may choose different roads between your stops.</p>
-    <p class="dialog-copy" id="directions-split" hidden>Open each section in order. The end of one section is the start of the next.</p>
-    <ol class="directions-list" id="directions-list"></ol>
+    <p class="dialog-copy">Google Maps calculates directions through the start, destination, and up to three waypoints. Use Share route or Export KML to show the exact saved line.</p>
+    <a class="button button-secondary" id="directions-link" target="_blank" rel="noopener noreferrer">Open directions <span data-icon="arrow-up-right"></span></a>
   </dialog>
 </body>
 </html>

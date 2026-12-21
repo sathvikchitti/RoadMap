@@ -36,14 +36,14 @@ Shared links use the address where you created them. Use the production URL to c
 
 ## Export to Google Maps
 
-- **Open in Google Maps** opens directions through the saved pins in their original order. Google calculates the driving path between those pins. Routes with more than three intermediate stops are split into consecutive sections so the links also work in mobile browsers. Each section ends where the next begins.
+- **Open in Google Maps** opens one trip from start to destination. To fit mobile browsers, RoadMap picks up to three intermediate stops in route order. Google calculates the roads between them. For the exact saved line, share the RoadMap link or export KML.
 - **Export KML** downloads the complete saved line and all its pins. To display it on a Google basemap, import the file into a layer in [Google My Maps](https://support.google.com/mymaps/answer/3024836). The file displays a map overlay.
 
 ## Map and routing
 
 The map-view picker has Streets and Terrain basemaps, plus 2D, raised buildings, and a globe. Transit and Biking highlight available OpenStreetMap rail lines, stops, and cycleways. Live traffic and Street View open Google Maps at the visible area. You can also open the area in Google Maps and select air quality or wildfire layers where available.
 
-RoadMap uses MapLibre GL JS and the [OpenFreeMap Liberty vector basemap](https://openfreemap.org/quick_start/), with OpenStreetMap raster tiles as a fallback. Terrain shading uses [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/). Place search uses [Photon](https://photon.komoot.io/) and driving directions and pen matching use [FOSSGIS/OSRM](https://routing.openstreetmap.de/about.html).
+RoadMap uses MapLibre GL JS and the [OpenFreeMap Liberty vector basemap](https://openfreemap.org/quick_start/), with OpenStreetMap raster tiles as a fallback. Terrain shading uses [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/). Place search uses [Photon](https://photon.komoot.io/) and falls back to [Open-Meteo and GeoNames](https://open-meteo.com/en/docs/geocoding-api) for cities and postcodes when address search is unavailable. Driving directions and pen matching use [FOSSGIS/OSRM](https://routing.openstreetmap.de/about.html).
 
 ## Publish on GitHub
 
@@ -63,7 +63,11 @@ RoadMap uses MapLibre GL JS and the [OpenFreeMap Liberty vector basemap](https:/
 ## Deploy on Vercel
 
 1. In Vercel, choose **Add New → Project**, connect GitHub, and import the `roadmap` repository. [Vercel Git deployments](https://vercel.com/docs/git)
-2. Keep the repository root. The included `vercel.json` selects the **Other** framework preset, runs `npm run build`, and serves the static files in `dist`. Leave environment variables blank. [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
+2. Keep the repository root. The included `vercel.json` selects the **Other** framework preset, runs `npm run build`, and serves the static files in `dist`. Use the optional address search setting below if Photon is unavailable. [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
 3. Choose **Deploy**. Open the production URL, draw a route, and test a **Share route** link from that address on your phone.
 
 Use `npm run build` to generate the same static files locally. The build copies the page, browser code, and assets into `dist`.
+
+### Hosted address search
+
+For an alternative to the Photon demo, create a [Maps only key at overpass.ch](https://overpass.ch/docs#authentication) and allow your production domain as a referrer. In Vercel, add it as `ROADMAP_OVERPASS_MAPS_KEY` under **Settings ? Environment Variables**, select **Production**, then deploy. The build publishes this referrer-restricted browser key in its search configuration. The city and postcode fallback works without a key for non-commercial use.

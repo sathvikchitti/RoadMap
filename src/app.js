@@ -1,9 +1,10 @@
 import { icon } from './icons.js';
-import { directionsSections, routeKml } from './export.js';
-import { MATCH_ENDPOINT, ROUTING_ENDPOINT, SEARCH_ENDPOINT } from './config.js';
+import { directionsUrl, routeKml } from './export.js';
+import { MATCH_ENDPOINT, ROUTING_ENDPOINT } from './config.js';
 import { createMap } from './maps.js';
 import { createMobileSheet } from './mobile-sheet.js';
 import { MAX_STOPS, closestLeg, coordinateName, coordinatesFromMapsLink, decodeSnapshot, encodeSnapshot, fromOSRM, isPoint, parseCoordinates } from './route.js';
+import { searchPlaces } from './search.js';
 import { composeStrokes, followsSketch, joinTraceSections, matchUrl, sampleStroke, traceResult, traceSections } from './trace.js';
 
 const $ = id => document.getElementById(id);
@@ -524,6 +525,7 @@ function openPlace(target) {
   $('place-query').value = '';
   $('search-results').replaceChildren();
   $('search-results').hidden = true;
+  $('search-credit').hidden = true;
   showSearchStatus();
   $('place-dialog').showModal();
   $('place-query').focus();
@@ -584,11 +586,15 @@ function selectPlace(stop) {
   $('stops').children[index]?.querySelector('button').focus({ preventScroll: true });
 }
 
-function renderSearchResults(results) {
+function renderSearchResults({ results, cityOnly }) {
   const list = $('search-results');
   list.replaceChildren();
   list.hidden = !results.length;
-  showSearchStatus(results.length ? '' : 'No places found. Try another search or pick on the map.');
+  $('search-credit').hidden = !cityOnly || !results.length;
+  showSearchStatus(cityOnly
+    ? results.length ? 'Showing city and postcode matches while address search is unavailable.'
+      : 'Address search is unavailable. Try a town or postcode, or pick on the map.'
+    : results.length ? '' : 'No places found. Try another search or pick on the map.');
   for (const result of results) {
     const item = node('li');
     const button = node('button', 'search-result');
@@ -606,6 +612,7 @@ $('search-form').addEventListener('submit', async event => {
   searchController?.abort();
   const query = $('place-query').value.trim();
   $('search-results').hidden = true;
+  $('search-credit').hidden = true;
   const coordinates = parseCoordinates(query);
   if (coordinates) {
     if (isPoint(coordinates)) selectPlace(manualStop(coordinates));
@@ -623,10 +630,8 @@ $('search-form').addEventListener('submit', async event => {
     return;
   }
 
-  const [lat, lng] = map.center();
-  const url = new URL(SEARCH_ENDPOINT);
-  url.search = new URLSearchParams({ q: query, limit: '6', lat: lat.toFixed(2), lon: lng.toFixed(2) });
-  const key = url.href;
+  const center = map.center();
+  const key = JSON.stringify([query, ...center.map(value => value.toFixed(2))]);
   if (searchCache.has(key)) {
     renderSearchResults(searchCache.get(key));
     return;
@@ -636,22 +641,13 @@ $('search-form').addEventListener('submit', async event => {
   searchController = controller;
   showSearchStatus('Searching for places…');
   try {
-    const response = await fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]) });
-    if (!response.ok) throw new Error('Search unavailable');
-    const json = await response.json();
+    const result = await searchPlaces(query, center, controller.signal);
     if (controller.signal.aborted || !$('place-dialog').open) return;
-    const results = json.features.flatMap(feature => {
-      const [lng, lat] = feature.geometry.coordinates;
-      const point = [lat, lng];
-      if (!isPoint(point)) return [];
-      const { name, street, housenumber, city, state, country } = feature.properties;
-      const title = name || [housenumber, street].filter(Boolean).join(' ') || coordinateName(point);
-      const detail = [...new Set([city, state, country].filter(value => value && value !== title))].join(', ');
-      return [{ point, name: title, detail, manual: false }];
-    });
-    if (searchCache.size >= 30) searchCache.delete(searchCache.keys().next().value);
-    searchCache.set(key, results);
-    renderSearchResults(results);
+    if (!result.cityOnly) {
+      if (searchCache.size >= 30) searchCache.delete(searchCache.keys().next().value);
+      searchCache.set(key, result);
+    }
+    renderSearchResults(result);
   } catch {
     if (!controller.signal.aborted && $('place-dialog').open) showSearchStatus('Search is unavailable. Try again or pick on the map.');
   }
@@ -832,28 +828,10 @@ $('share-route').addEventListener('click', async () => {
 $('open-directions').addEventListener('click', () => {
   const saved = availableRoute();
   if (!saved) return;
-  const sections = directionsSections(saved.snapped);
-  const list = $('directions-list');
-  const items = sections.map(({ start, end, url }, index) => {
-    const item = node('li');
-    const link = node('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    const text = node('span');
-    const label = sections.length === 1 ? 'Open directions' : `Open section ${index + 1}`;
-    text.append(node('strong', '', label), node('small', '', `${stops[start].name} → ${stops[end].name}`));
-    const arrow = node('span');
-    arrow.innerHTML = icon('arrow-up-right');
-    arrow.setAttribute('aria-hidden', 'true');
-    link.append(text, arrow);
-    item.append(link);
-    return item;
-  });
-  $('directions-split').hidden = sections.length <= 1;
-  list.replaceChildren(...items);
+  const link = $('directions-link');
+  link.href = directionsUrl(saved.snapped);
   $('directions-dialog').showModal();
-  list.querySelector('a')?.focus();
+  link.focus();
 });
 
 $('export-kml').addEventListener('click', () => {
